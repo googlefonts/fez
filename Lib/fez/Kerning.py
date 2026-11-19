@@ -58,18 +58,18 @@ class Kerning(FEZVerb):
             if not kern.does_vary:
                 kern = kern.default
 
-            if l.startswith("@"):
-                if not l[1:] in self.parser.font.features.namedClasses:
+            if l.startswith("@first_group_"):
+                if not l[13:] in self.parser.font.first_kern_groups:
                     warnings.warn(f"Left kerning group '{l}' not found")
                     continue
-                l = self.parser.font.features.namedClasses[l[1:]]
+                l = self.parser.font.first_kern_groups[l[13:]]
             else:
                 l = [l]
-            if r.startswith("@"):
-                if not r[1:] in self.parser.font.features.namedClasses:
+            if r.startswith("@second_group_"):
+                if not r[14:] in self.parser.font.second_kern_groups:
                     warnings.warn(f"Right kerning group '{r}' not found")
                     continue
-                r = self.parser.font.features.namedClasses[r[1:]]
+                r = self.parser.font.second_kern_groups[r[14:]]
             else:
                 r = [r]
 
