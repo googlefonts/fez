@@ -114,10 +114,16 @@ class Substitute(FEZVerb):
         		if "suffixes" in output:
 	        		r[ix].suffixes = output["suffixes"]
         outputs = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in r]
-        return [fontFeatures.Substitution(inputs, outputs,
-            precontext = pre,
-            postcontext = post,
-            languages=languages)]
+        return [
+            fontFeatures.Substitution(
+                inputs,
+                outputs,
+                precontext=None if not pre else pre,
+                postcontext=None if not post else post,
+                languages=languages,
+            )
+        ]
+
 
 class ReverseSubstitute(Substitute):
     def action(self, args):

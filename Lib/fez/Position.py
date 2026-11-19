@@ -113,8 +113,12 @@ class Position(Substitute):
                 valuerecords.append(makeValueRecord(valuerecord))
             else:
                 valuerecords.append(None)
-        return [Positioning(inputs, valuerecords,
-            precontext = pre,
-            postcontext = post,
-            languages=languages)]
-
+        return [
+            Positioning(
+                inputs,
+                valuerecords,
+                precontext=None if not pre else pre,
+                postcontext=None if not post else post,
+                languages=languages,
+            )
+        ]
