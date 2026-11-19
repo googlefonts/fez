@@ -29,8 +29,8 @@ read-ttf = ["fontfeatures >= 1.8.0"]
 vfb = ["vfbLib >=0.12.3"]
 
 [project.scripts]
-fez2fea = 'fez.scripts.fez2fea.__main__:main'
-mergefez = 'fez.scripts.mergefez.__main__:main'
+fez2fea = 'fez.scripts.fez2fea:main'
+mergefez = 'fez.scripts.mergefez:main'
 
 [tool.pytest.ini_options]
 filterwarnings = "ignore::DeprecationWarning"
