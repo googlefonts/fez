@@ -40,6 +40,7 @@ GRAMMAR = """
 
 VERBS = ["LoadPlugin"]
 
+
 class LoadPlugin(FEZVerb):
     immediate = True
 

@@ -58,7 +58,9 @@ class IfCollides(FEZVerb):
         routine = named[0]
         janky = fontFeatures.jankyPOS.JankyPos(parser.font, direction="RTL")
         col = collidoscope.Collidoscope(
-            None, {"cursive": False, "faraway": True, "area": 0.1}, ttFont=parser.font,
+            None,
+            {"cursive": False, "faraway": True, "area": 0.1},
+            ttFont=parser.font,
         )
         col.direction = "RTL"
         r = []
@@ -85,14 +87,18 @@ class IfCollides(FEZVerb):
             if clashes >= 0.6 * total:
                 break
             # warnings.warn("Overlap found in glyph sequence %s" % (" ".join(element)))
-            r.append(fontFeatures.Chaining(
-                [ [x] for x in element ],
-                lookups = [ [routine] for x in element ]
-            ))
+            r.append(
+                fontFeatures.Chaining(
+                    [[x] for x in element], lookups=[[routine] for x in element]
+                )
+            )
         if clashes >= 0.6 * total:
-            warnings.warn("Most enumerations of sequence overlapped, calling routine on whole sequence instead. This may not be what you want!")
-            r = [fontFeatures.Chaining(
-                combinations,
-                lookups = [ [routine] for x in combinations ]
-            )]
+            warnings.warn(
+                "Most enumerations of sequence overlapped, calling routine on whole sequence instead. This may not be what you want!"
+            )
+            r = [
+                fontFeatures.Chaining(
+                    combinations, lookups=[[routine] for x in combinations]
+                )
+            ]
         return [fontFeatures.Routine(rules=r)]

@@ -15,17 +15,20 @@ action:
 """
 VERBS = ["ShowClass", "DumpClassNames", "DumpClasses"]
 
+
 class DumpClasses(FEZVerb):
     def action(self, _):
         for c in self.parser.fontfeatures.namedClasses:
-            ShowClass(self.parser).action((GlyphSelector({"classname":c}, [], None),))
+            ShowClass(self.parser).action((GlyphSelector({"classname": c}, [], None),))
         return
+
 
 class DumpClassNames(FEZVerb):
     def action(self, _):
         warnings.warn(" ".join(self.parser.fontfeatures.namedClasses))
 
         return
+
 
 class ShowClass(FEZVerb):
     def action(self, args):

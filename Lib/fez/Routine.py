@@ -89,13 +89,14 @@ FLAGS = {
     "IgnoreLigatures": 0x4,
     "IgnoreMarks": 0x8,
     "MarkAttachmentType": 0xFF00,
-    "UseMarkFilteringSet": 0x10
+    "UseMarkFilteringSet": 0x10,
 }
 
 ROUTINE_ID = 0
 
 import fontFeatures
 from . import FEZVerb
+
 
 class Routine(FEZVerb):
     def beforebrace(self, args):
@@ -104,7 +105,7 @@ class Routine(FEZVerb):
     def languages(self, args):
         rv = []
         while args:
-            rv.append(tuple(map((lambda x: "%-4s" % x),args[0:2])))
+            rv.append(tuple(map((lambda x: "%-4s" % x), args[0:2])))
             args = args[2:]
         return rv
 
@@ -128,7 +129,7 @@ class Routine(FEZVerb):
 
     def action(self, args):
         if len(args) == 3:
-            (routinename, statements, flags_languages) = args
+            routinename, statements, flags_languages = args
             routinename = self.parser.expand_statements(routinename, cannot_fail=False)
 
             statements = self.parser.expand_statements(statements)
@@ -147,10 +148,11 @@ class Routine(FEZVerb):
         else:
             raise ValueError
 
-        if flags is None: flags = []
+        if flags is None:
+            flags = []
 
         if not statements:
-            rr = fontFeatures.RoutineReference(name = routinename)
+            rr = fontFeatures.RoutineReference(name=routinename)
             rr.resolve(self.parser.fontfeatures)
             return [rr]
 
@@ -168,9 +170,13 @@ class Routine(FEZVerb):
             if isinstance(f, tuple):
                 r.flags |= f[0]
                 if f[0] == 0x10:
-                    r.markFilteringSet = f[1].resolve(self.parser.fontfeatures, self.parser.font)
+                    r.markFilteringSet = f[1].resolve(
+                        self.parser.fontfeatures, self.parser.font
+                    )
                 elif f[0] == 0xFF00:
-                    r.markAttachmentSet = f[1].resolve(self.parser.fontfeatures, self.parser.font)
+                    r.markAttachmentSet = f[1].resolve(
+                        self.parser.fontfeatures, self.parser.font
+                    )
             else:
                 r.flags |= f
         r.languages = languages

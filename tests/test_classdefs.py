@@ -5,6 +5,7 @@ from babelfont import load
 import unittest
 import re
 
+
 class TestFezDefinitions(unittest.TestCase):
     roboto = FezParser(load("tests/data/Roboto-Regular.ttf"))
 
@@ -21,9 +22,9 @@ class TestFezDefinitions(unittest.TestCase):
         	DefineClass @vowels = /^[aeiou]$/;
         	DefineClass @consonants = /^[bcdfghjklmnpqrstvwxyz]$/;
         	DefineClass @letters = [@vowels @consonants];
-        	""");
-        self.assertEqual(len(self.roboto.fontfeatures.namedClasses["letters"]),26)
+        	""")
+        self.assertEqual(len(self.roboto.fontfeatures.namedClasses["letters"]), 26)
 
     def test_unicode_range_selector(self):
-        self.roboto.parseString("DefineClass @digits = U+0030=>U+0039;");
-        self.assertEqual(len(self.roboto.fontfeatures.namedClasses["digits"]),10)
+        self.roboto.parseString("DefineClass @digits = U+0030=>U+0039;")
+        self.assertEqual(len(self.roboto.fontfeatures.namedClasses["digits"]), 10)

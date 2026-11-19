@@ -41,7 +41,10 @@ class MedialRa(FEZVerb):
 
         # Organise ras into overhang widths
         ras2bases = {}
-        rasAndOverhangs = [(m, -self.parser.font.default_master.get_glyph_layer(m).rsb+overshoot) for m in ras]
+        rasAndOverhangs = [
+            (m, -self.parser.font.default_master.get_glyph_layer(m).rsb + overshoot)
+            for m in ras
+        ]
         rasAndOverhangs = list(reversed(sorted(rasAndOverhangs)))
 
         for b in bases:

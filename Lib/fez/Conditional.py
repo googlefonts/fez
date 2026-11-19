@@ -39,12 +39,13 @@ beforebrace: boolean_condition
 
 VERBS = ["If"]
 
+
 class If(FEZVerb):
     def __init__(self, parser):
         self.parser = parser
 
     def comparison(self, args):
-        (l, comparator, r) = args
+        l, comparator, r = args
         if comparator.value == "&":
             return l and r
         elif comparator.value == "|":
@@ -55,7 +56,7 @@ class If(FEZVerb):
     def boolean_term(self, args):
         if len(args) == 1:
             return bool(args[0].resolve_as_bool())
-        (l, comparator, r) = args
+        l, comparator, r = args
         return compare(l.resolve_as_integer(), comparator, r.resolve_as_integer())
 
     def boolean_condition(self, args):
@@ -66,7 +67,7 @@ class If(FEZVerb):
         return not boolean_term
 
     def action(self, args):
-        (boolean, statements, _) = args
+        boolean, statements, _ = args
         boolean = self.parser.expand_statements(boolean)
         if bool(boolean[0]):
             return self.parser.expand_statements(statements)

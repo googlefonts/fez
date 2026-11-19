@@ -160,10 +160,12 @@ class Fractions(FEZVerb):
             self.position(which, formulas=center_one, overlap=overlap)
 
         # Also overlap the fractions
-        self.rules.append(fontFeatures.Positioning(
-            [fraction],
-            [fontFeatures.ValueRecord(xAdvance=-overlap)],
-            postcontext=[fraction],
-        ))
+        self.rules.append(
+            fontFeatures.Positioning(
+                [fraction],
+                [fontFeatures.ValueRecord(xAdvance=-overlap)],
+                postcontext=[fraction],
+            )
+        )
 
         return self.rules

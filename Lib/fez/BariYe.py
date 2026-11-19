@@ -59,14 +59,13 @@ threshold, any adjustments less than the threshold will be dropped. e.g.
 
 """
 
-
 import fontFeatures
 from glyphtools import (
     categorize_glyph,
     get_glyph_metrics,
     bin_glyphs_by_metric,
     get_rise,
-    get_run
+    get_run,
 )
 from fontFeatures.pathUtils import get_bezier_paths
 from beziers.line import Line
@@ -83,7 +82,7 @@ PARSEOPTS = dict(use_helpers=True)
 
 GRAMMAR = ""
 
-BYMoveDots_GRAMMAR="""
+BYMoveDots_GRAMMAR = """
 ?start: action
 action: STRATEGY glyphselector
 STRATEGY: "AlwaysDrop" | "TryToFit"
@@ -134,7 +133,9 @@ class BYMoveDots(FEZVerb):
         inits = parser.fontfeatures.namedClasses["inits"]
         behs = parser.fontfeatures.namedClasses["behs"]
         below_dots = below_dots.resolve(parser.fontfeatures, parser.font)
-        smallest_medi_width = max(failsafe_min_run, min([get_run(parser.font, g) for g in medis]))
+        smallest_medi_width = max(
+            failsafe_min_run, min([get_run(parser.font, g) for g in medis])
+        )
         smallest_init_beh_width = min(
             [get_run(parser.font, g) for g in (set(behs) & set(inits))]
         )
@@ -145,7 +146,6 @@ class BYMoveDots(FEZVerb):
         warnings.warn("Smallest medi width is %i" % smallest_medi_width)
         smallest_medi = min(medis, key=lambda g: get_run(parser.font, g))
 
-
         # Next, let's create a chain rule for all nukta sequences
         dropBYsRoutine = fontFeatures.Routine(flags=0x0010)
         dropBYsRoutine.markFilteringSet = below_dots
@@ -155,9 +155,7 @@ class BYMoveDots(FEZVerb):
         below_dots_non_yb = list(
             sorted(filter(lambda x: not x.endswith(".yb"), below_dots))
         )
-        below_dots_yb = list(
-            sorted(filter(lambda x: x.endswith(".yb"), below_dots))
-        )
+        below_dots_yb = list(sorted(filter(lambda x: x.endswith(".yb"), below_dots)))
         if len(below_dots_non_yb) != len(below_dots_yb):
             raise ValueError(
                 "Mismatch in @below_dots: %s has .yb suffix, %s does not"
@@ -204,10 +202,16 @@ class BYMoveDots(FEZVerb):
             # Second, the case where the init is not beh, but there are a bunch of medis,
             # one (or more) of which is a medi beh
             smallest_init_nonbeh_width = min(
-                [max(get_rise(parser.font, g),failsafe_min_run) for g in (set(inits) - set(behs))]
+                [
+                    max(get_rise(parser.font, g), failsafe_min_run)
+                    for g in (set(inits) - set(behs))
+                ]
             )
             smallest_medi_beh_width = min(
-                [max(get_rise(parser.font, g),failsafe_min_run) for g in (set(medis) & set(behs))]
+                [
+                    max(get_rise(parser.font, g), failsafe_min_run)
+                    for g in (set(medis) & set(behs))
+                ]
             )
 
             maximum_sequence_length_2 = 2 + math.ceil(
@@ -215,9 +219,10 @@ class BYMoveDots(FEZVerb):
                 / smallest_medi_width
             )
 
-            maximum_sequence_length = min(failsafe_max_length, max(
-                maximum_sequence_length_1, maximum_sequence_length_2
-            ))
+            maximum_sequence_length = min(
+                failsafe_max_length,
+                max(maximum_sequence_length_1, maximum_sequence_length_2),
+            )
             warnings.warn("Max sequence width is %i" % maximum_sequence_length)
 
             maybeDropDotRoutine = fontFeatures.Routine(flags=0x0010)
@@ -238,16 +243,24 @@ class BYMoveDots(FEZVerb):
                 seq_length = sum([s[1] for s in consideration[:-1]])
                 repsequence = [(s[0][0], s[1]) for s in consideration[:-1]]
                 sequence = [s[0] for s in consideration]
-                warnings.warn("Sequence %s total %i bariye_tail %i" % (repsequence, seq_length, bariye_tail))
+                warnings.warn(
+                    "Sequence %s total %i bariye_tail %i"
+                    % (repsequence, seq_length, bariye_tail)
+                )
 
-                if seq_length > bariye_tail or len(consideration) > maximum_sequence_length:
+                if (
+                    seq_length > bariye_tail
+                    or len(consideration) > maximum_sequence_length
+                ):
                     continue
 
                 lu = [None] * len(sequence)
                 if alwaysDrop:
                     lu[0] = [self.parser.fontfeatures.referenceRoutine(dropADotRoutine)]
                 else:
-                    lu[0] = [self.parser.fontfeatures.referenceRoutine(maybeDropDotRoutine)]
+                    lu[0] = [
+                        self.parser.fontfeatures.referenceRoutine(maybeDropDotRoutine)
+                    ]
                 for j in range(0, 2 ** (len(sequence) - 1)):
                     binary = "{0:0%ib}" % (len(sequence) - 1)
                     marksequence = [bin2mk[x] for x in list(binary.format(j))]
@@ -318,10 +331,7 @@ class BYMoveDots(FEZVerb):
             intersections.extend(seg.intersections(ray))
         intersections = list(sorted(intersections, key=lambda i: i.point.y))
         if not intersections:
-            warnings.warn(
-                    "Couldn't find an intersection for %s"
-                    % bariye
-                )
+            warnings.warn("Couldn't find an intersection for %s" % bariye)
             return 0
         i = intersections[-1]
         return i.point.y
@@ -345,7 +355,8 @@ class BYMoveDots(FEZVerb):
                 [
                     parser.fontfeatures.anchors[x]["_bottom"][1]
                     for x in below_dots
-                    if x in parser.fontfeatures.anchors and "_bottom" in parser.fontfeatures.anchors[x]
+                    if x in parser.fontfeatures.anchors
+                    and "_bottom" in parser.fontfeatures.anchors[x]
                 ]
             )
             anchor2_y = statistics.mean(
@@ -377,6 +388,7 @@ class BYMoveDots(FEZVerb):
             )
         displacement = anchor2_y - anchor1_y
         return -(bottomOfDot + displacement)
+
 
 class BYFixOverhang(FEZVerb):
     def action(self, args):
@@ -411,17 +423,23 @@ class BYFixOverhang(FEZVerb):
             workqueue = [[x] for x in binned_inits]
             while workqueue:
                 string = workqueue.pop(0)
-                totalwidth = sum([ max(x[1],failsafe_min_run) for x in string])
+                totalwidth = sum([max(x[1], failsafe_min_run) for x in string])
                 if totalwidth > overhang or len(string) > failsafe_max_length:
                     continue
 
                 adjustment = overhang - totalwidth + int(overhang_padding)
-                if adjustment_threshold is not None and adjustment < adjustment_threshold:
+                if (
+                    adjustment_threshold is not None
+                    and adjustment < adjustment_threshold
+                ):
                     continue
                 postcontext = [x[0] for x in string[:-1]] + [[yb]]
                 input_ = string[-1]
                 example = [input_[0][0]] + [x[0] for x in postcontext]
-                warnings.warn("For glyphs in %s, overhang=%i totalwidth=%i adjustment=%i" % (example, overhang,totalwidth, adjustment))
+                warnings.warn(
+                    "For glyphs in %s, overhang=%i totalwidth=%i adjustment=%i"
+                    % (example, overhang, totalwidth, adjustment)
+                )
                 maxchainlength = max(maxchainlength, len(string))
 
                 rules.append(

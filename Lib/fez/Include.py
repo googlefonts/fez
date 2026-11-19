@@ -20,6 +20,7 @@ action: ESCAPED_STRING
 """
 VERBS = ["Include", "IncludeFEA"]
 
+
 def _file_to_string_or_error(parser, filename):
     # Try it relative to current file
     basedir = os.path.dirname(parser.current_file)
@@ -30,17 +31,20 @@ def _file_to_string_or_error(parser, filename):
                 return f.read()
     raise ValueError("Could not include file %s" % filename)
 
+
 class Include(FEZVerb):
     immediate = True
-    
+
     def ESCAPED_STRING(self, tok):
-        return tok.value[1:-1] # slice removes "'s
+        return tok.value[1:-1]  # slice removes "'s
 
     def action(self, args):
         (filename,) = args
         return self.parser.parseString(_file_to_string_or_error(self.parser, filename))
 
+
 from fontFeatures.feaLib import FeaParser
+
 
 class IncludeFEA(Include):
     def action(self, args):

@@ -27,17 +27,16 @@ GRAMMAR = """
 action:
 """
 
-VERBS = ["InitMediFina"];
+VERBS = ["InitMediFina"]
+
 
 class InitMediFina(FEZVerb):
     def action(self, _):
-        return self.parser.parseString(
-        """
+        return self.parser.parseString("""
           DefineClass @inits = /init$/;
           DefineClass @medis = /medi$/;
           DefineClass @finas = /fina$/;
           Feature init { Substitute @inits~init -> @inits; };
           Feature medi { Substitute @medis~medi -> @medis; };
           Feature fina { Substitute @finas~fina -> @finas; };
-        """
-        )
+        """)

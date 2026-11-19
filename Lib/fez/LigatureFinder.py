@@ -26,19 +26,26 @@ import re
 
 VERBS = ["LigatureFinder"]
 
+
 class LigatureFinder(FEZVerb):
     def action(self, args):
         parser = self.parser
-        ligatures = sorted(args[0].resolve(parser.fontfeatures, parser.font),key=lambda a:len(a))
+        ligatures = sorted(
+            args[0].resolve(parser.fontfeatures, parser.font), key=lambda a: len(a)
+        )
         rv = []
-        glyphnames = "|".join(sorted(parser.font.keys(),key=lambda a:len(a)))
+        glyphnames = "|".join(sorted(parser.font.keys(), key=lambda a: len(a)))
         for l in ligatures:
-            for liglen in range(5,0,-1):
-                ligre = "^" + ("("+glyphnames+")_") * liglen + "(" + glyphnames + ")$"
+            for liglen in range(5, 0, -1):
+                ligre = (
+                    "^" + ("(" + glyphnames + ")_") * liglen + "(" + glyphnames + ")$"
+                )
                 m = re.match(ligre, l)
                 if m:
-                    rv.append(fontFeatures.Substitution(
-                            [ [c] for c in m.groups()], replacement=[[l]]
-                        ))
+                    rv.append(
+                        fontFeatures.Substitution(
+                            [[c] for c in m.groups()], replacement=[[l]]
+                        )
+                    )
                     break
         return [fontFeatures.Routine(rules=rv)]

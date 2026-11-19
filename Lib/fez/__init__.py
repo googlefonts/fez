@@ -41,7 +41,10 @@ class GlyphSelector:
         elif "unicodeglyph" in self.selector:
             returned = "U+%04X" % self.selector["unicodeglyph"]
         elif "unicoderange" in self.selector:
-            returned = "U+%04X=>U+%04X" % self.selector["unicoderange"].start, self.selector["unicoderange"].stop
+            returned = (
+                "U+%04X=>U+%04X" % self.selector["unicoderange"].start,
+                self.selector["unicoderange"].stop,
+            )
         elif "inlineclass" in self.selector:
             items = [
                 GlyphSelector(i, (), self.location)
@@ -88,7 +91,9 @@ class GlyphSelector:
             returned = list(
                 collapse(
                     [
-                        GlyphSelector({"unicodeglyph": i}, (), self.location).resolve(fontfeatures, font, mustExist=False)
+                        GlyphSelector({"unicodeglyph": i}, (), self.location).resolve(
+                            fontfeatures, font, mustExist=False
+                        )
                         for i in self.selector["unicoderange"]
                     ]
                 )
@@ -96,7 +101,11 @@ class GlyphSelector:
             if not returned and mustExist:
                 raise ValueError(
                     "Font does not contain any glyphs for U+%04X-U+%04X (at %s)"
-                    % (self.selector["unicoderange"][0], self.selector["unicoderange"][-1], self.location)
+                    % (
+                        self.selector["unicoderange"][0],
+                        self.selector["unicoderange"][-1],
+                        self.location,
+                    )
                 )
         elif "inlineclass" in self.selector:
             returned = list(
@@ -174,15 +183,16 @@ class ScalarOrVariable:
         if self.metric:
             return bool(get_glyph_metrics(self.parser.font, value)[self.metric])
 
-        if isinstance(value, ScalarOrVariable): # Of course variables can also point to variables
+        if isinstance(
+            value, ScalarOrVariable
+        ):  # Of course variables can also point to variables
             return value.resolve_as_bool()
 
         return bool(value)
 
-
     def resolve_as_integer(self):
         if isinstance(self.token, VariableScalar):
-            for k,v in self.token.values.items():
+            for k, v in self.token.values.items():
                 self.token.values[k] = v.resolve_as_integer()
             return self.token
         if not isinstance(self.token, lark.Token):
@@ -199,7 +209,9 @@ class ScalarOrVariable:
         if self.metric:
             return get_glyph_metrics(self.parser.font, value)[self.metric]
 
-        if isinstance(value, ScalarOrVariable): # Of course variables can also point to variables
+        if isinstance(
+            value, ScalarOrVariable
+        ):  # Of course variables can also point to variables
             return value.resolve_as_integer()
         if isinstance(value, str):
             # Hmm. This is the wrong kind of thing. Can we make it the right kind?
@@ -207,28 +219,41 @@ class ScalarOrVariable:
                 intvalue = int(value)
                 return intvalue
             except ValueError as e:
-                raise ValueError("Couldn't make string variable $%s (\"%s\") into an integer" % (name, value))
+                raise ValueError(
+                    'Couldn\'t make string variable $%s ("%s") into an integer'
+                    % (name, value)
+                )
         else:
             return value
 
     def resolve_as_glyph(self):
-        assert isinstance(self.token, lark.Token), "Integer value used as glyph name (FEZ grammar bug)"
+        assert isinstance(
+            self.token, lark.Token
+        ), "Integer value used as glyph name (FEZ grammar bug)"
         name = self.token.value
         if name not in self.parser.variables:
             raise ValueError("Undefined variable: $%s" % name)
         value = self.parser.variables[name]
-        if isinstance(value, ScalarOrVariable): # Of course variables can also point to variables
+        if isinstance(
+            value, ScalarOrVariable
+        ):  # Of course variables can also point to variables
             try:
                 return value.resolve_as_glyph()
             except AssertionError as e:
-                raise ValueError("Variable $%s (=%s) used as a glyph name, but it wasn't one" % (name, value))
+                raise ValueError(
+                    "Variable $%s (=%s) used as a glyph name, but it wasn't one"
+                    % (name, value)
+                )
         if not isinstance(value, str):
-            raise ValueError("Variable $%s (=%s) used as a glyph name, but it wasn't one" % (name, value))
+            raise ValueError(
+                "Variable $%s (=%s) used as a glyph name, but it wasn't one"
+                % (name, value)
+            )
         else:
             return value
 
 
-GRAMMAR="""
+GRAMMAR = """
     ?start: statement+
 
     %import python(COMMENT)
@@ -237,9 +262,20 @@ GRAMMAR="""
     %ignore COMMENT
 """
 
-TESTVALUE_METRICS=["width", "lsb", "rsb", "xMin", "xMax", "yMin", "yMax", "rise", "run", "fullwidth"]
+TESTVALUE_METRICS = [
+    "width",
+    "lsb",
+    "rsb",
+    "xMin",
+    "xMax",
+    "yMin",
+    "yMax",
+    "rise",
+    "run",
+    "fullwidth",
+]
 
-HELPERS="""
+HELPERS = """
     statement: verb args ";"
     verb: VERB
     args: arg* | (arg* "{{" statement* "}}" arg*)
@@ -307,13 +343,16 @@ HELPERS="""
 # plugins.
 PARSEOPTS = dict(use_helpers=True)
 
+
 class NullParser:
     def parse(*args, **kwargs):
         pass
 
+
 class Verb:
     transformer = None
     parser = None
+
 
 class FezParser:
     DEFAULT_PLUGINS = [
@@ -337,7 +376,7 @@ class FezParser:
     current_file = pathlib.Path().absolute()
     lark_kwargs = dict(propagate_positions=True)
 
-    parser = lark.Lark(HELPERS+GRAMMAR, **lark_kwargs)
+    parser = lark.Lark(HELPERS + GRAMMAR, **lark_kwargs)
 
     def __init__(self, font):
         for p in self.DEFAULT_PLUGINS:
@@ -358,8 +397,10 @@ class FezParser:
 
         mod = import_module(resolved_plugin)
 
-        if not all([hasattr(mod, attr) for attr in ("PARSEOPTS", "GRAMMAR", "VERBS")]) or \
-                not "use_helpers" in mod.PARSEOPTS:
+        if (
+            not all([hasattr(mod, attr) for attr in ("PARSEOPTS", "GRAMMAR", "VERBS")])
+            or not "use_helpers" in mod.PARSEOPTS
+        ):
             warnings.warn("Module {} is not a FEZ plugin".format(resolved_plugin))
             return False
 
@@ -368,26 +409,26 @@ class FezParser:
     def register_plugin(self, mod, plugin) -> bool:
         verbs = getattr(mod, "VERBS")
         popts = getattr(mod, "PARSEOPTS")
-        rules = HELPERS+mod.GRAMMAR if popts["use_helpers"] else mod.GRAMMAR
+        rules = HELPERS + mod.GRAMMAR if popts["use_helpers"] else mod.GRAMMAR
 
         for v in verbs:
             verb = Verb()
-            verb_grammar = getattr(mod, v+"_GRAMMAR", None)
-            verb_bbgrammar = getattr(mod, v+"_beforebrace_GRAMMAR", None)
-            verb_abgrammar = getattr(mod, v+"_afterbrace_GRAMMAR", None)
+            verb_grammar = getattr(mod, v + "_GRAMMAR", None)
+            verb_bbgrammar = getattr(mod, v + "_beforebrace_GRAMMAR", None)
+            verb_abgrammar = getattr(mod, v + "_afterbrace_GRAMMAR", None)
 
             if verb_grammar:
-                verb.parser = lark.Lark(rules+verb_grammar, **self.lark_kwargs)
+                verb.parser = lark.Lark(rules + verb_grammar, **self.lark_kwargs)
             else:
                 verb.parser = lark.Lark(rules, **self.lark_kwargs)
 
             if verb_bbgrammar:
-                verb.bbparser = lark.Lark(rules+verb_bbgrammar, **self.lark_kwargs)
+                verb.bbparser = lark.Lark(rules + verb_bbgrammar, **self.lark_kwargs)
             else:
                 verb.bbparser = NullParser()
 
             if verb_abgrammar:
-                verb.abparser = lark.Lark(rules+verb_abgrammar, **self.lark_kwargs)
+                verb.abparser = lark.Lark(rules + verb_abgrammar, **self.lark_kwargs)
             else:
                 verb.abparser = NullParser()
 
@@ -460,19 +501,25 @@ class FezTransformer(lark.Transformer):
         requested_plugin = self.parser.plugins[verb]
 
         # This branch is called for plugins that use `statement` in their grammar (and use_helpers), it allows the statements to resolve themselves so you aren't given the args as a string. Most such plugins use brackets, e.g. Feature, Routine
-        tuple_idxs = list( (i for i,v in enumerate(args) if isinstance(v, tuple)) )
+        tuple_idxs = list((i for i, v in enumerate(args) if isinstance(v, tuple)))
         if len(tuple_idxs) > 0:
             first_tuple_idx, last_tuple_idx = tuple_idxs[0], tuple_idxs[-1]
             statements = [args[ti] for ti in tuple_idxs]
             before = args[:first_tuple_idx]
-            after = args[last_tuple_idx+1:]
-            before_tree = requested_plugin.bbparser.parse(' '.join(before))
-            after_tree  = requested_plugin.abparser.parse(' '.join(after))
+            after = args[last_tuple_idx + 1 :]
+            before_tree = requested_plugin.bbparser.parse(" ".join(before))
+            after_tree = requested_plugin.abparser.parse(" ".join(after))
             transformer = requested_plugin.transformer(self.parser)
             ret = []
             if before_tree:
                 try:
-                    before_args = (verb, [transformer._THUNK, lambda : transformer.transform(before_tree)])
+                    before_args = (
+                        verb,
+                        [
+                            transformer._THUNK,
+                            lambda: transformer.transform(before_tree),
+                        ],
+                    )
                 except VisitError as e:
                     raise e.orig_exc
                 ret.insert(0, before_args if len(before_args) > 0 else None)
@@ -481,7 +528,10 @@ class FezTransformer(lark.Transformer):
             ret.append(statements)
             if after_tree:
                 try:
-                    after_args = (verb, [transformer._THUNK, lambda : transformer.transform(after_tree)])
+                    after_args = (
+                        verb,
+                        [transformer._THUNK, lambda: transformer.transform(after_tree)],
+                    )
                 except VisitError as e:
                     raise e.orig_exc
                 ret.append(after_args if len(after_args) > 0 else None)
@@ -490,19 +540,25 @@ class FezTransformer(lark.Transformer):
             verb_ret = (verb, [transformer._THUNK, lambda: transformer.action(ret)])
         # For normal plugins that don't take statements
         elif len(args) == 0 or isinstance(args[0], str):
-            tree = requested_plugin.parser.parse(' '.join(args))
+            tree = requested_plugin.parser.parse(" ".join(args))
             try:
                 transformer = requested_plugin.transformer(self.parser)
                 if transformer.immediate:
-                    verb_ret = (verb, requested_plugin.transformer(self.parser).transform(tree))
+                    verb_ret = (
+                        verb,
+                        requested_plugin.transformer(self.parser).transform(tree),
+                    )
                 else:
-                    verb_ret = (verb, [transformer._THUNK, lambda : transformer.transform(tree) ])
+                    verb_ret = (
+                        verb,
+                        [transformer._THUNK, lambda: transformer.transform(tree)],
+                    )
             except VisitError as e:
                 raise e.orig_exc
         else:
             raise ValueError("Arguments of unknown type: {}".format(type(args)))
 
-        #print("Parsed line...", verb_ret)
+        # print("Parsed line...", verb_ret)
         return verb_ret
 
     def verb(self, args):
@@ -515,8 +571,10 @@ class FezTransformer(lark.Transformer):
     def arg(self, args):
         return args[0].value
 
+
 def _UNICODEGLYPH(u):
     return int(u[2:], 16)
+
 
 class FEZVerb(lark.Transformer):
     immediate = False
@@ -544,11 +602,11 @@ class FEZVerb(lark.Transformer):
         return int(args[0])
 
     def constant_glyphvalue(self, args):
-        (metric, glyph) = args
+        metric, glyph = args
         return self._get_metrics(glyph.value, metric.value)
 
     def variable_glyphvalue(self, args):
-        (metric, glyph) = args
+        metric, glyph = args
         return ScalarOrVariable(glyph.token, self.parser, metric=metric.value)
 
     def _get_metrics(self, glyph, metric=None):
@@ -562,11 +620,11 @@ class FEZVerb(lark.Transformer):
             return metrics
 
     def glyphsuffix(self, args):
-        (suffixtype, suffix) = args[0].value, "".join([a.value for a in args[1:]])
+        suffixtype, suffix = args[0].value, "".join([a.value for a in args[1:]])
         return dict(suffixtype=suffixtype, suffix=suffix)
 
     def integer_container(self, args):
-        if isinstance(args[0], ScalarOrVariable): # variable metric
+        if isinstance(args[0], ScalarOrVariable):  # variable metric
             return args[0]
         return ScalarOrVariable(args[0], self.parser)
 
@@ -574,10 +632,15 @@ class FEZVerb(lark.Transformer):
         return ScalarOrVariable(args[0], self.parser)
 
     def unicoderange(self, args):
-        return lark.Token("UNICODERANGE", range(_UNICODEGLYPH(args[0].value), _UNICODEGLYPH(args[1].value)+1))
+        return lark.Token(
+            "UNICODERANGE",
+            range(_UNICODEGLYPH(args[0].value), _UNICODEGLYPH(args[1].value) + 1),
+        )
 
     def inlineclass(self, args):
-        return lark.Token("INLINECLASS", [self._glyphselector(t) for t in args if t.type != "WS"])
+        return lark.Token(
+            "INLINECLASS", [self._glyphselector(t) for t in args if t.type != "WS"]
+        )
 
     def _glyphselector(self, token):
         if isinstance(token, ScalarOrVariable):
@@ -602,7 +665,7 @@ class FEZVerb(lark.Transformer):
     def location_spec(self, args):
         loc = {}
         for spec in args:
-             # XXX Parse-time resolution of locations is wrong
+            # XXX Parse-time resolution of locations is wrong
             loc[spec.children[0]] = spec.children[1].resolve_as_integer()
         return loc
 

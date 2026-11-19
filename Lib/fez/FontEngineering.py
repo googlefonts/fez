@@ -67,9 +67,10 @@ action: glyphselector glyphselector
 PARSEOPTS = dict(use_helpers=True)
 VERBS = ["SetWidth", "SetCategory"]
 
+
 class SetWidth(FEZVerb):
     def action(self, args):
-        (glyphs, width, is_relative) = args
+        glyphs, width, is_relative = args
         for g in glyphs.resolve(self.parser.fontfeatures, self.parser.font):
             glyph = self.parser.font.default_master.get_glyph_layer(g)
             if is_relative:
@@ -79,15 +80,16 @@ class SetWidth(FEZVerb):
         self.parser.font_modified = True
         return []
 
+
 class DuplicateGlyphs:
     def action(self, parser, existing, new):
         oldglyphs = existing.resolve(self.parser.fontfeatures, self.parser.font)
-        newglyphs = new.resolve(self.parser.fontfeatures, self.parser.font, mustExist = False)
+        newglyphs = new.resolve(
+            self.parser.fontfeatures, self.parser.font, mustExist=False
+        )
         if len(oldglyphs) != len(newglyphs):
-            raise ValueError(
-                "Length of new glyphs should be the same as old glyphs"
-            )
-        for o,n in zip(oldglyphs, newglyphs):
+            raise ValueError("Length of new glyphs should be the same as old glyphs")
+        for o, n in zip(oldglyphs, newglyphs):
             if n in self.parser.glyphs:
                 warnings.warn("Glyph '%s' already exists" % n)
                 continue
@@ -101,6 +103,7 @@ class DuplicateGlyphs:
         self.parser.glyphs = list(parser.font.glyphs)
         return []
 
+
 class SetCategory(FEZVerb):
     def action(self, args):
         glyphs = args[0]
@@ -108,4 +111,3 @@ class SetCategory(FEZVerb):
         for g in glyphs.resolve(self.parser.fontfeatures, self.parser.font):
             self.parser.fontfeatures.glyphclasses[g] = category
         return []
-

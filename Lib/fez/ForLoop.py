@@ -35,9 +35,10 @@ beforebrace: "$" BARENAME "in" glyphselector
 
 VERBS = ["For"]
 
+
 class For(FEZVerb):
     def action(self, args):
-        (before, statements, _) = args
+        before, statements, _ = args
         before = self.parser.expand_statements(before)
         varname, glyphselector = before
         glyphs = glyphselector.resolve(self.parser.fontfeatures, self.parser.font)

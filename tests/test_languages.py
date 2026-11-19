@@ -12,9 +12,11 @@ fontpath = os.path.join(path, "data", "LibertinusSans-Regular.otf")
 font = load(fontpath)
 import re
 
+
 @pytest.fixture
 def parser():
     return FezParser(font)
+
 
 # def test_fftofea_languages():
 #     ff = FontFeatures()

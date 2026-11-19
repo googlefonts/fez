@@ -23,6 +23,7 @@ idea of this parameter is to allow you to split your kerning rules by script.
     };
 
 """
+
 from fontTools.feaLib.variableScalar import VariableScalar
 
 
@@ -39,13 +40,16 @@ action: glyphselector?
 
 VERBS = ["Kerning"]
 
+
 class Kerning(FEZVerb):
     def action(self, args):
-        glyphselector = args and args[0].resolve(self.parser.fontfeatures, self.parser.font)
+        glyphselector = args and args[0].resolve(
+            self.parser.fontfeatures, self.parser.font
+        )
         rules = []
         kerning = self.parser.font.default_master.kerning
         all_keys = [set(m.kerning.keys()) for m in self.parser.font.masters]
-        for (l, r) in sorted(list(set().union(*all_keys))):
+        for l, r in sorted(list(set().union(*all_keys))):
             kern = VariableScalar()
             kern.axes = self.parser.font.axes
             for m in self.parser.font.masters:
@@ -69,15 +73,18 @@ class Kerning(FEZVerb):
             else:
                 r = [r]
 
-            l = [ g for g in l if g in self.parser.font.exported_glyphs()]
-            r = [ g for g in r if g in self.parser.font.exported_glyphs()]
+            l = [g for g in l if g in self.parser.font.exported_glyphs()]
+            r = [g for g in r if g in self.parser.font.exported_glyphs()]
             for l1 in l:
                 for r1 in r:
-                    rules.append(fontFeatures.Positioning(
-                        [[l1],[r1]],
-                        [ fontFeatures.ValueRecord(xAdvance=kern), fontFeatures.ValueRecord() ],
-                    flags=0x8
-                    ))
+                    rules.append(
+                        fontFeatures.Positioning(
+                            [[l1], [r1]],
+                            [
+                                fontFeatures.ValueRecord(xAdvance=kern),
+                                fontFeatures.ValueRecord(),
+                            ],
+                            flags=0x8,
+                        )
+                    )
         return rules
-
-

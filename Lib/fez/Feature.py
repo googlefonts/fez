@@ -46,6 +46,7 @@ VERBS = ["Feature", "FeatureName"]
 from . import FEZVerb
 from fontFeatures import Routine, Rule, RoutineReference
 
+
 class Feature(FEZVerb):
     delayed = True
 
@@ -56,7 +57,7 @@ class Feature(FEZVerb):
         return args
 
     def action(self, args):
-        (featurename, statements, _) = args
+        featurename, statements, _ = args
         featurename = self.parser.expand_statements(featurename)[0]
 
         self.parser.current_feature = featurename
@@ -66,11 +67,15 @@ class Feature(FEZVerb):
 
         results = self.parser.filterResults(statements)
         oddStatements = []
+
         def wrap_and_flush():
             nonlocal oddStatements
-            
+
             if len(oddStatements) > 0:
-                self.parser.fontfeatures.addFeature(featurename, [Routine(rules=[r for r in oddStatements if isinstance(r, Rule)])])
+                self.parser.fontfeatures.addFeature(
+                    featurename,
+                    [Routine(rules=[r for r in oddStatements if isinstance(r, Rule)])],
+                )
             oddStatements = []
 
         for r in results:
@@ -85,7 +90,8 @@ class Feature(FEZVerb):
 
         return statements
 
+
 # FIXME: Implement this.
 class FeatureName:
     def action(self, args):
-      pass
+        pass

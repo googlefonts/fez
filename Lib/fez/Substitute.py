@@ -52,7 +52,7 @@ dollar_gs: "$" DIGIT+ gs_suffixes
 gs_suffixes: glyphsuffix*
 """
 
-GRAMMAR = BASE_GRAMMAR+"""
+GRAMMAR = BASE_GRAMMAR + """
 normal_action: leftside "->" rightside languages?
 contextual_action: pre "(" leftside ")" post "->" rightside languages?
 
@@ -72,9 +72,10 @@ action: normal_action
 
 VERBS = ["Substitute", "ReverseSubstitute"]
 
+
 class Substitute(FEZVerb):
     def dollar_gs(self, args):
-        (ref, suffixes) = args
+        ref, suffixes = args
         return {"reference": int(ref.value), "suffixes": suffixes}
 
     def leftside(self, args):
@@ -89,13 +90,13 @@ class Substitute(FEZVerb):
     def languages(self, args):
         rv = []
         while args:
-            rv.append(tuple(map((lambda x: "%-4s" % x),args[0:2])))
+            rv.append(tuple(map((lambda x: "%-4s" % x), args[0:2])))
             args = args[2:]
         return rv
 
     def contextual_action(self, args):
         args = extend_args_until(args, 5)
-        (pre, l, post, r, languages) = args
+        pre, l, post, r, languages = args
         args = [l, r, languages, pre, post]
         return args
 
@@ -104,15 +105,15 @@ class Substitute(FEZVerb):
         return args
 
     def action(self, args):
-        (l, r, languages, pre, post) = args[0]
-        inputs  = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in l]
-        pre     = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in pre]
-        post     = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in post]
+        l, r, languages, pre, post = args[0]
+        inputs = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in l]
+        pre = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in pre]
+        post = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in post]
         for ix, output in enumerate(r):
-        	if isinstance(output, dict):
-        		r[ix] = l[output["reference"]-1]
-        		if "suffixes" in output:
-	        		r[ix].suffixes = output["suffixes"]
+            if isinstance(output, dict):
+                r[ix] = l[output["reference"] - 1]
+                if "suffixes" in output:
+                    r[ix].suffixes = output["suffixes"]
         outputs = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in r]
         return [
             fontFeatures.Substitution(
@@ -127,7 +128,7 @@ class Substitute(FEZVerb):
 
 class ReverseSubstitute(Substitute):
     def action(self, args):
-        (l, r, languages, _, _) = args[0]
+        l, r, languages, _, _ = args[0]
 
         s = super().action([[l, r, languages, [], []]])
         s[0].reverse = True

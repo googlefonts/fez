@@ -6,7 +6,6 @@ import fontFeatures
 import itertools
 from fez.util import extend_args_until
 
-
 PARSEOPTS = dict(use_helpers=True)
 
 GRAMMAR = """
@@ -23,7 +22,7 @@ VERBS = ["KernToDistance"]
 class KernToDistance(FEZVerb):
     def contextual_action(self, args):
         args = extend_args_until(args, 4)
-        (pre, l, r, languages) = args
+        pre, l, r, languages = args
         args = [l, r, languages, pre]
         return args
 
@@ -40,16 +39,20 @@ class KernToDistance(FEZVerb):
         lefts, rights, units, pre = args[0]
         lefts = lefts.resolve(parser.fontfeatures, parser.font)
         rights = rights.resolve(parser.fontfeatures, parser.font)
-        pre = [ g.resolve(parser.fontfeatures, parser.font) for g in pre ]
+        pre = [g.resolve(parser.fontfeatures, parser.font) for g in pre]
 
         def make_kerns(rise=0, context=[], direction="LTR"):
             kerns = []
             for l in lefts:
                 for r in rights:
                     if direction == "LTR":
-                        kern = determine_kern(parser.font, l, r, units, offset1=(0, rise))
+                        kern = determine_kern(
+                            parser.font, l, r, units, offset1=(0, rise)
+                        )
                     else:
-                        kern = determine_kern(parser.font, r, l, units, offset1=(0, rise))
+                        kern = determine_kern(
+                            parser.font, r, l, units, offset1=(0, rise)
+                        )
                     if abs(kern) < 5:
                         continue
                     v = fontFeatures.ValueRecord(xAdvance=kern)

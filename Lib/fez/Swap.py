@@ -24,6 +24,7 @@ GRAMMAR = """
 
 VERBS = ["Swap"]
 
+
 class Swap(FEZVerb):
     def normal_action(self, args):
         return [None, *args, None]
@@ -37,25 +38,35 @@ class Swap(FEZVerb):
     post = pre
 
     def contextual_action(self, args):
-        (pre, l, r, post) = args
+        pre, l, r, post = args
         return [pre, l, r, post]
 
     def action(self, args):
-        (pre, l, r, post) = args[0]
-        left  = l.resolve(self.parser.fontfeatures, self.parser.font)
+        pre, l, r, post = args[0]
+        left = l.resolve(self.parser.fontfeatures, self.parser.font)
         right = r.resolve(self.parser.fontfeatures, self.parser.font)
         precontext = None
         postcontext = None
         if pre:
-            precontext = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in pre]
+            precontext = [
+                g.resolve(self.parser.fontfeatures, self.parser.font) for g in pre
+            ]
         if post:
-            postcontext = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in post]
+            postcontext = [
+                g.resolve(self.parser.fontfeatures, self.parser.font) for g in post
+            ]
 
-        lefttoright = fontFeatures.Routine(rules=[fontFeatures.Substitution([left], [right])])
-        righttoleft = fontFeatures.Routine(rules=[fontFeatures.Substitution([right], [left])])
-        return [fontFeatures.Chaining(
-          [left, right],
-          lookups = [ [lefttoright], [righttoleft] ],
-          precontext = precontext,
-          postcontext = postcontext,
-        )]
+        lefttoright = fontFeatures.Routine(
+            rules=[fontFeatures.Substitution([left], [right])]
+        )
+        righttoleft = fontFeatures.Routine(
+            rules=[fontFeatures.Substitution([right], [left])]
+        )
+        return [
+            fontFeatures.Chaining(
+                [left, right],
+                lookups=[[lefttoright], [righttoleft]],
+                precontext=precontext,
+                postcontext=postcontext,
+            )
+        ]

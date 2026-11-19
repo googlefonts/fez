@@ -10,6 +10,7 @@ path, _ = os.path.split(__file__)
 fontpath = os.path.join(path, "data", "LibertinusSans-Regular.otf")
 font = load(fontpath)
 
+
 @pytest.fixture
 def parser():
     return FezParser(font)
@@ -28,8 +29,6 @@ Feature liga {
     assert buf.serialize(position=False) == "C|B|A|D"
 
 
-
-
 def test_swap2(parser):
     parser.parseString("""
 LoadPlugin Swap;
@@ -43,7 +42,6 @@ Feature liga {
     assert buf.serialize(position=False) == "X|A|B|D|C|A|B|D|C|B|A|E"
 
 
-
 def test_chain(parser):
     parser.parseString("""
 Routine a_to_b { Substitute A -> B; };
@@ -55,4 +53,3 @@ Feature liga {
     shaper = Shaper(parser.fontfeatures, parser.font)
     shaper.execute(buf)
     assert buf.serialize(position=False) == "X|B|Y|X|A|X"
-

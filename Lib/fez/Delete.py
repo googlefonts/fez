@@ -25,10 +25,8 @@ action: glyphselector
 """
 VERBS = ["Delete"]
 
+
 class Delete(FEZVerb):
     def action(self, args):
-        glyph  = args[0].resolve(self.parser.fontfeatures, self.parser.font)
-        return [fontFeatures.Substitution(
-          [glyph],
-          []
-        )]
+        glyph = args[0].resolve(self.parser.fontfeatures, self.parser.font)
+        return [fontFeatures.Substitution([glyph], [])]

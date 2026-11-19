@@ -47,7 +47,7 @@ PARSEOPTS = dict(use_helpers=True)
 
 Position_GRAMMAR = Substitute_GRAMMAR
 
-GRAMMAR = BASE_GRAMMAR+"""
+GRAMMAR = BASE_GRAMMAR + """
 gspos: glyphselector valuerecord?
 gsposes: gspos+
 normal_action: gsposes maybe_languages
@@ -57,19 +57,21 @@ contextual_action: pre "(" normal_action ")" post maybe_languages
 
 VERBS = ["Position"]
 
+
 def makeValueRecord(valuerecord):
     if not isinstance(valuerecord, dict):
         valuerecord = [v.resolve_as_integer() for v in valuerecord]
-        return ValueRecord(*valuerecord) # Traditional -> list
+        return ValueRecord(*valuerecord)  # Traditional -> list
     v = ValueRecord()
     for k in valuerecord["members"]:
-        setattr(v,k["dimension"],k["position"].resolve_as_integer())
+        setattr(v, k["dimension"], k["position"].resolve_as_integer())
     return v
+
 
 class Position(Substitute):
     def contextual_action(self, args):
         args = extend_args_until(args, 4)
-        (pre, stuff, post, languages) = args
+        pre, stuff, post, languages = args
         args = [stuff, languages, pre, post]
         return args
 
@@ -101,14 +103,16 @@ class Position(Substitute):
     def action(self, args):
         args = args[0]
         args = extend_args_until(args, 4)
-        (l, languages, pre, post) = args
+        l, languages, pre, post = args
         inputs = []
         valuerecords = []
-        pre     = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in pre]
-        post     = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in post]
+        pre = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in pre]
+        post = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in post]
         for pair in l[0]:
             glyphselector, valuerecord = pair
-            inputs.append(glyphselector.resolve(self.parser.fontfeatures, self.parser.font))
+            inputs.append(
+                glyphselector.resolve(self.parser.fontfeatures, self.parser.font)
+            )
             if valuerecord:
                 valuerecords.append(makeValueRecord(valuerecord))
             else:

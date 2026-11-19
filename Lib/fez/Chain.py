@@ -30,7 +30,7 @@ PARSEOPTS = dict(use_helpers=True)
 
 Chain_GRAMMAR = Substitute_GRAMMAR
 
-GRAMMAR = BASE_GRAMMAR+"""
+GRAMMAR = BASE_GRAMMAR + """
 lookup: "^" BARENAME ","?
 lookups: lookup*
 gslu: glyphselector lookups
@@ -41,6 +41,7 @@ contextual_action: pre "(" normal_action ")" post
 """
 
 VERBS = ["Chain"]
+
 
 class Chain(Substitute):
     def lookups(self, args):
@@ -63,23 +64,30 @@ class Chain(Substitute):
     gslu_list = contextual_action
 
     def normal_action(self, args):
-        if len(args) == 1: # No languages provided
+        if len(args) == 1:  # No languages provided
             args.append(None)
         return args
 
     # stuff, languages, pre, post
     def action(self, args):
         # `stuff` are tuples of (glyphselector, lookup_list)
-        (pre, (stuff, languages), post) = args[0]
+        pre, (stuff, languages), post = args[0]
 
-        inputs  = [x[0].resolve(self.parser.fontfeatures, self.parser.font) for x in stuff]
+        inputs = [
+            x[0].resolve(self.parser.fontfeatures, self.parser.font) for x in stuff
+        ]
         lookupnames = [x[1] or [] for x in stuff]
         lookups = []
         for lu in lookupnames:
             lookups.append([fontFeatures.RoutineReference(name=x) for x in lu])
-        pre     = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in pre]
-        post     = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in post]
-        return [fontFeatures.Chaining(inputs, lookups = lookups,
-            precontext = pre,
-            postcontext = post,
-            languages=languages)]
+        pre = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in pre]
+        post = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in post]
+        return [
+            fontFeatures.Chaining(
+                inputs,
+                lookups=lookups,
+                precontext=pre,
+                postcontext=post,
+                languages=languages,
+            )
+        ]

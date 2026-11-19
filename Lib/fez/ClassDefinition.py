@@ -193,12 +193,13 @@ action: classname "[" METRIC "," NUMBER "]" "=" primary
 PARSEOPTS = dict(use_helpers=True)
 VERBS = ["DefineClass", "DefineClassBinned"]
 
+
 class DefineClass(FEZVerb):
     def _add_glyphs_to_named_class(self, glyphs, classname):
         self.parser.fontfeatures.namedClasses[classname] = glyphs
 
     def has_glyph_predicate(self, args):
-        (glyphre, withs) = args[0], "".join([a.value for a in args[1:]])
+        glyphre, withs = args[0], "".join([a.value for a in args[1:]])
         value = {"replace": re.compile(glyphre.value[1:-1]), "with": withs}
         return {"predicate": "hasglyph", "value": value, "inverted": False}
 
@@ -211,19 +212,23 @@ class DefineClass(FEZVerb):
         return {"predicate": "category", "value": barename.value, "inverted": False}
 
     def metric_comparison(self, args):
-        (metric, comparator, comp_value) = args
+        metric, comparator, comp_value = args
         metric = metric.value
         comparator = comparator.value
         comp_value = comp_value.resolve_as_integer()
-        return lambda metrics, glyphname: compare(metrics[metric], comparator, comp_value)
+        return lambda metrics, glyphname: compare(
+            metrics[metric], comparator, comp_value
+        )
 
     def predicate(self, args):
         (predicate,) = args
 
-        if callable(predicate): # if it's a comparison
+        if callable(predicate):  # if it's a comparison
             return predicate
         else:
-            return lambda _, glyphname: self.meets_predicate(glyphname, predicate, self.parser)
+            return lambda _, glyphname: self.meets_predicate(
+                glyphname, predicate, self.parser
+            )
 
     def negated_predicate(self, args):
         (predicate,) = args
@@ -234,10 +239,12 @@ class DefineClass(FEZVerb):
 
     def primary(self, args):
         (primary,) = args
-        if isinstance(primary, GlyphSelector) or (isinstance(primary, dict) and "conjunction" in primary):
+        if isinstance(primary, GlyphSelector) or (
+            isinstance(primary, dict) and "conjunction" in primary
+        ):
             glyphs = self.resolve_definition(self.parser, primary)
             return glyphs
-        else: # we're holding a predicate, apply it to all glyphs
+        else:  # we're holding a predicate, apply it to all glyphs
             glyphs = self._predicate_for_all_glyphs(primary)
             return glyphs
 
@@ -251,7 +258,11 @@ class DefineClass(FEZVerb):
         if isinstance(l, list) and callable(r):
             return [g for g in l if r(self._get_metrics(g), g)]
 
-        return {"conjunction": {"&":"and","|":"or","-":"subtract"}[conjunctor], "left": l, "right": r}
+        return {
+            "conjunction": {"&": "and", "|": "or", "-": "subtract"}[conjunctor],
+            "left": l,
+            "right": r,
+        }
 
     def action(self, args):
         parser = self.parser
@@ -270,7 +281,7 @@ class DefineClass(FEZVerb):
                 return list(left | right)
             elif primary["conjunction"] == "and":
                 return list(left & right)
-            else: #subtract
+            else:  # subtract
                 return set(left) - set(right)
         else:
             return primary.resolve(parser.fontfeatures, parser.font)
@@ -280,25 +291,43 @@ class DefineClass(FEZVerb):
         metric = predicate["predicate"]
         if metric == "hasanchor":
             anchor = predicate["value"]
-            truth = glyphname in parser.fontfeatures.anchors and anchor in parser.fontfeatures.anchors[glyphname]
+            truth = (
+                glyphname in parser.fontfeatures.anchors
+                and anchor in parser.fontfeatures.anchors[glyphname]
+            )
         elif metric == "category":
             cat = predicate["value"]
             truth = parser.font.glyphs[glyphname].category == cat
         elif metric == "hasglyph":
-            truth = re.sub(predicate["value"]["replace"], predicate["value"]["with"], glyphname) in parser.font.exported_glyphs()
+            truth = (
+                re.sub(
+                    predicate["value"]["replace"], predicate["value"]["with"], glyphname
+                )
+                in parser.font.exported_glyphs()
+            )
         else:
             raise ValueError("Unknown metric {}".format(metric))
         return truth
 
+
 class DefineClassBinned(DefineClass):
     def action(self, args):
         # glyphs is already resolved, because this class has functions of DefineClass, which resolves `primary`
-        classname, (metric, bincount), glyphs = args[0], (args[1].value, args[2].value), args[3]
-        binned = bin_glyphs_by_metric(self.parser.font, glyphs, metric, bincount=int(bincount))
+        classname, (metric, bincount), glyphs = (
+            args[0],
+            (args[1].value, args[2].value),
+            args[3],
+        )
+        binned = bin_glyphs_by_metric(
+            self.parser.font, glyphs, metric, bincount=int(bincount)
+        )
         for i in range(1, int(bincount) + 1):
-            self.parser.fontfeatures.namedClasses["%s_%s%i" % (classname, metric, i)] = tuple(binned[i - 1][0])
+            self.parser.fontfeatures.namedClasses[
+                "%s_%s%i" % (classname, metric, i)
+            ] = tuple(binned[i - 1][0])
 
         return classname, (metric, bincount), glyphs
+
 
 """
 class DefineClassBinned(DefineClass):
