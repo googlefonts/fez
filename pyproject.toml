@@ -3,7 +3,7 @@ requires = ["setuptools>=69.5.1", "setuptools_scm[toml]>=8.1.0"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["Lib"]
 
 [project]
 dynamic = ["version"]
@@ -20,7 +20,7 @@ dependencies = [
     "lark",
     "more_itertools",
     "babelfont>=3.2.0",
-    "fontfeatures>=1.10.0",
+    "fontfeatures[shaper]>=1.10.0",
 ]
 
 [project.optional-dependencies]
