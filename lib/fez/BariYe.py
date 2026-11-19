@@ -333,7 +333,7 @@ class BYMoveDots(FEZVerb):
         behforms = list(
             filter(
                 lambda g: g.startswith("BEm") or g.startswith("BEi"),
-                parser.font.exportedGlyphs(),
+                parser.font.exported_glyphs(),
             )
         )
         bottomOfDot = statistics.mean(

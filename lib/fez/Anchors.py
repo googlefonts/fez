@@ -123,10 +123,10 @@ class Anchors(FEZVerb):
 class LoadAnchors(FEZVerb):
     def action(self, _):
         if len(self.parser.font.masters) == 1:
-            for glyphname in self.parser.font.exportedGlyphs():
+            for glyphname in self.parser.font.exported_glyphs():
                 self.load_anchor_single_master(glyphname)
         else:
-            for glyphname in self.parser.font.exportedGlyphs():
+            for glyphname in self.parser.font.exported_glyphs():
                 self.load_anchor_variable(glyphname)
 
     def load_anchor_single_master(self, glyphname):
@@ -223,7 +223,7 @@ class Attach(FEZVerb):
 
 class PropagateAnchors(FEZVerb):
     def action(self, _):
-        for glyphname in self.parser.font.exportedGlyphs():
+        for glyphname in self.parser.font.exported_glyphs():
             # This does a simple, first-come-first-served base component propagation
             g = self.parser.font.default_master.get_glyph_layer(glyphname)
             if not g.components:

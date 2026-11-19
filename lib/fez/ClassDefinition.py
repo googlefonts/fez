@@ -242,7 +242,7 @@ class DefineClass(FEZVerb):
             return glyphs
 
     def _predicate_for_all_glyphs(self, predicate):
-        all_glyphs = list(self.parser.font.exportedGlyphs())
+        all_glyphs = list(self.parser.font.exported_glyphs())
         return [g for g in all_glyphs if predicate(self._get_metrics(g), g)]
 
     def conjunction(self, args):
@@ -285,7 +285,7 @@ class DefineClass(FEZVerb):
             cat = predicate["value"]
             truth = parser.font.glyphs[glyphname].category == cat
         elif metric == "hasglyph":
-            truth = re.sub(predicate["value"]["replace"], predicate["value"]["with"], glyphname) in parser.font.exportedGlyphs()
+            truth = re.sub(predicate["value"]["replace"], predicate["value"]["with"], glyphname) in parser.font.exported_glyphs()
         else:
             raise ValueError("Unknown metric {}".format(metric))
         return truth

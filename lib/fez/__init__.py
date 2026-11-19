@@ -66,7 +66,7 @@ class GlyphSelector:
     def resolve(self, fontfeatures, font, mustExist=True):
         returned = []
         # assert isinstance(font, Font)
-        glyphs = font.exportedGlyphs()
+        glyphs = font.exported_glyphs()
         if "variable" in self.selector:
             returned = [self.selector["variable"].resolve_as_glyph()]
         elif "barename" in self.selector:
