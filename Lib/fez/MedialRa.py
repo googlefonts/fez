@@ -31,7 +31,7 @@ class MedialRa(FEZVerb):
             otherras = args[2].resolve(parser.fontfeatures, parser.font)
             overshoot = 0
         else:
-            overshoot = args[2]
+            overshoot = args[2].resolve_as_integer()
             otherras = args[3].resolve(parser.fontfeatures, parser.font)
 
         # Chuck the original ra in the basket

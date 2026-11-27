@@ -56,7 +56,7 @@ class Kerning(FEZVerb):
                 thiskern = m.kerning.get((l, r), 0)
                 kern.add_value(m.location, thiskern)
             if not kern.does_vary:
-                kern = kern.default
+                kern = thiskern
 
             if l.startswith("@first_group_"):
                 if not l[13:] in self.parser.font.first_kern_groups:
