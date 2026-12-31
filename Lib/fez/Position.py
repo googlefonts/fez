@@ -50,30 +50,30 @@ Position_GRAMMAR = Substitute_GRAMMAR
 GRAMMAR = BASE_GRAMMAR + """
 gspos: glyphselector valuerecord?
 gsposes: gspos+
-normal_action: gsposes maybe_languages
-maybe_languages: languages?
-contextual_action: pre "(" normal_action ")" post maybe_languages
+normal_action: gsposes languages?
+contextual_action: pre "(" gsposes ")" post languages?
 """
 
 VERBS = ["Position"]
 
 
 def makeValueRecord(valuerecord):
-    if not isinstance(valuerecord, dict):
+    if isinstance(valuerecord, dict):
+        v = ValueRecord()
+        for k in valuerecord["members"]:
+            setattr(v, k["dimension"], k["position"].resolve_as_integer())
+        return v
+    if isinstance(valuerecord, list):
         valuerecord = [v.resolve_as_integer() for v in valuerecord]
         return ValueRecord(*valuerecord)  # Traditional -> list
-    v = ValueRecord()
-    for k in valuerecord["members"]:
-        setattr(v, k["dimension"], k["position"].resolve_as_integer())
-    return v
+    return ValueRecord(xAdvance=valuerecord.resolve_as_integer())
 
 
 class Position(Substitute):
     def contextual_action(self, args):
         args = extend_args_until(args, 4)
-        pre, stuff, post, languages = args
-        args = [stuff, languages, pre, post]
-        return args
+        pre, gsposes, post, languages = args
+        return [gsposes, languages, pre, post]
 
     def normal_action(self, args):
         return args
@@ -82,7 +82,6 @@ class Position(Substitute):
         return args[0]
 
     fea_value_record = normal_action
-    maybe_languages = normal_action
     gsposes = normal_action
 
     def fez_value_record(self, args):
@@ -108,7 +107,7 @@ class Position(Substitute):
         valuerecords = []
         pre = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in pre]
         post = [g.resolve(self.parser.fontfeatures, self.parser.font) for g in post]
-        for pair in l[0]:
+        for pair in l:
             glyphselector, valuerecord = pair
             inputs.append(
                 glyphselector.resolve(self.parser.fontfeatures, self.parser.font)
